@@ -18,6 +18,7 @@ const [anchor, title] = distributor ? ['catalogo', 'Catálogo'] : ['menu', 'Men�
             <a href={`#menu-${id}`}>{name}</a>
           </li>
         ))}
+        <li class="pill" aria-hidden="true" data-pill></li>
       </ul>
     </nav>
     {categories.map(({ id, name, description, dishes, products }) => (
@@ -50,7 +51,14 @@ const [anchor, title] = distributor ? ['catalogo', 'Catálogo'] : ['menu', 'Men�
     padding: var(--space-2) var(--space-4);
     background: var(--color-bg);
     border-bottom: 1px solid var(--color-border);
-    scrollbar-width: thin;
+    scrollbar-width: none;
+    /* Los bordes se desvanecen para indicar que hay más categorías. */
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--space-4) calc(100% - var(--space-8)),
+      transparent
+    );
   }
 
   :global(html:not(.js)) nav {
@@ -58,6 +66,8 @@ const [anchor, title] = distributor ? ['catalogo', 'Catálogo'] : ['menu', 'Men�
   }
 
   nav ul {
+    position: relative;
+    isolation: isolate;
     display: flex;
     gap: var(--space-2);
     width: max-content;
@@ -79,9 +89,33 @@ const [anchor, title] = distributor ? ['catalogo', 'Catálogo'] : ['menu', 'Men�
   }
 
   nav a[aria-current] {
-    background: var(--color-primary);
     color: #fff;
-    font-weight: 600;
+  }
+
+  /* Un solo fondo que se desliza hasta la categoría actual. */
+  .pill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: -1;
+    width: 0;
+    border-radius: var(--radius);
+    background: var(--color-primary);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    nav {
+      scroll-behavior: smooth;
+    }
+
+    nav a {
+      transition: color 250ms;
+    }
+
+    .pill {
+      transition:
+        translate 450ms cubic-bezier(0.22, 1, 0.36, 1),
+        width 450ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
   }
 
   .category {
@@ -115,34 +149,46 @@ const [anchor, title] = distributor ? ['catalogo', 'Catálogo'] : ['menu', 'Men�
 
 <script>
   const bar = document.querySelector<HTMLElement>('[data-categories]')!;
+  const pill = bar.querySelector<HTMLElement>('[data-pill]')!;
+  const links = [...bar.querySelectorAll('a')];
   const sections = [...document.querySelectorAll('[data-category]')];
   const visible = new Set<Element>();
+  let timer = 0;
+
+  function update() {
+    const current = sections.find((section) => visible.has(section));
+    const link = links.find((a) => a.hash === `#${current?.id}`);
+    if (!link) return;
+    links.forEach((a) => a !== link && a.removeAttribute('aria-current'));
+    link.setAttribute('aria-current', 'true');
+    pill.style.width = `${link.offsetWidth}px`;
+    pill.style.translate = `${link.offsetLeft}px`;
+    // Si alguien recorre la barra con el teclado, moverla escondería el enlace enfocado.
+    if (!bar.querySelector(':focus-visible')) {
+      bar.scrollTo({ left: link.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2 });
+    }
+  }
+
   const observer = new IntersectionObserver(
     (entries) => {
       for (const { target, isIntersecting } of entries) {
         if (isIntersecting) visible.add(target);
         else visible.delete(target);
       }
-      const current = sections.find((section) => visible.has(section));
-      if (!current) return;
-      for (const link of bar.querySelectorAll('a')) {
-        const active = link.hash === `#${current.id}`;
-        if (active === link.hasAttribute('aria-current')) continue;
-        if (!active) link.removeAttribute('aria-current');
-        else {
-          link.setAttribute('aria-current', 'true');
-          // Con el foco en la barra, moverla escondería el enlace enfocado.
-          if (!bar.contains(document.activeElement))
-            bar.scrollTo({ left: link.offsetLeft - bar.offsetLeft - 16 });
-        }
-      }
+      // Al pasar rápido por varias categorías, solo se marca aquella donde se detiene.
+      clearTimeout(timer);
+      timer = window.setTimeout(update, 120);
     },
     // Cuenta como visible lo que pasa por la franja justo debajo de las dos barras fijas.
     { rootMargin: '-160px 0px -60% 0px' },
   );
   sections.forEach((section) => observer.observe(section));
-  // El navegador da por visible un enlace cortado por el borde: al enfocarlo se muestra entero.
-  bar.addEventListener('focusin', (e) =>
-    (e.target as Element).scrollIntoView({ block: 'nearest', inline: 'nearest' }),
-  );
+  addEventListener('resize', update);
+  // El navegador da por visible un enlace cortado por el borde: con el teclado se muestra entero.
+  bar.addEventListener('focusin', (e) => {
+    const link = e.target as Element;
+    if (link.matches(':focus-visible')) {
+      link.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
+    }
+  });
 </script>
