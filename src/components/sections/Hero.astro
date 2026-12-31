@@ -184,6 +184,11 @@ const ring = phrase.repeat(Math.max(1, Math.round(80 / phrase.length)));
       height: auto;
     }
 
+    /* En pantallas bajas, un título largo no saca los botones de la vista. */
+    .split h1 {
+      font-size: min(var(--text-hero), 11svh);
+    }
+
     .featured {
       width: min(44vw, 80svh, 38rem);
     }

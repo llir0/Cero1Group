@@ -66,8 +66,7 @@ function distributorData() {
 /** Datos estructurados del negocio, listos para insertar en un <script type="application/ld+json">. */
 export function businessJsonLd(image: string): string {
   const { business, contact, location, hours, reviews } = site;
-  const data = {
-    '@context': 'https://schema.org',
+  const store = {
     '@type': TYPES[business.type],
     '@id': absoluteUrl('/#negocio'),
     name: business.name,
@@ -114,6 +113,16 @@ export function businessJsonLd(image: string): string {
     ...restaurantData(),
     ...distributorData(),
   };
+  // WebSite le dice a Google qué nombre mostrar sobre el enlace.
+  const website = {
+    '@type': 'WebSite',
+    '@id': absoluteUrl('/#sitio'),
+    name: business.name,
+    url: absoluteUrl('/'),
+    inLanguage: 'es-PA',
+    publisher: { '@id': store['@id'] },
+  };
+  const data = { '@context': 'https://schema.org', '@graph': [website, store] };
   // Escapar "<" impide que un texto de la configuración cierre la etiqueta <script>.
   return JSON.stringify(data).replaceAll('<', '\\u003c');
 }

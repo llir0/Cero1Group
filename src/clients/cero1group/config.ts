@@ -29,7 +29,7 @@ export const cero1group: SiteConfigInput = {
     instagram: 'https://www.instagram.com/cero1group',
   },
   hero: {
-    title: 'Limpieza para tu empresa',
+    title: 'Artículos de limpieza para tu empresa',
     subtitle: 'Arma tu lista, pide la cotización por WhatsApp y recibe todo en tu puerta.',
     image: 'hero.jpg',
     imageAlt: 'Persona de limpieza con una canasta de productos entrando a una habitación',
@@ -41,11 +41,12 @@ export const cero1group: SiteConfigInput = {
     },
   },
   seo: {
-    title: 'Cero1Group | Artículos de limpieza para empresas en Panamá',
+    title: 'Artículos de limpieza para empresas en Panamá | Cero1Group',
     description:
-      'Papel higiénico, desinfectantes, bolsas de basura, desechables y dispensadores. Pide tu cotización por WhatsApp y recibe en la puerta de tu empresa.',
+      'Distribuidora de papel higiénico, desinfectantes, bolsas de basura, desechables y dispensadores. Cotiza por WhatsApp y recibe en tu puerta.',
     ogImage: 'og.jpg',
-    siteUrl: 'https://www.cero1group.com',
+    // Al comprar el dominio propio, cámbialo aquí: de esto dependen Google y la vista previa en redes.
+    siteUrl: 'https://cero1group.vercel.app',
     keywords: ['artículos de limpieza Panamá', 'distribuidora de limpieza', 'papel higiénico'],
   },
   vertical: {
