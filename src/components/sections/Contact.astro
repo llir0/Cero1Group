@@ -11,7 +11,7 @@ const { person, phone, email } = site.contact;
 <section id="contacto" class="section closing" aria-labelledby="titulo-contacto">
   <div class="container stack">
     <SectionTitle id="titulo-contacto">Contacto</SectionTitle>
-    {person && <p class="person reveal">Te atiende {person}.</p>}
+    {person && <p class="person reveal-left">Te atiende {person}.</p>}
     <div class="actions main reveal">
       <WhatsAppButton variant="accent" />
       <Button href={`tel:${phone.replace(/[^\d+]/g, '')}`} icon="phone" variant="outline">

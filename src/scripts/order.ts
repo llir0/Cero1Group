@@ -200,8 +200,30 @@ export function initOrder() {
     dialog.showModal();
   });
   $('[data-order-close]').addEventListener('click', () => dialog.close());
+  const askClear = (asking: boolean) => {
+    $('[data-order-confirm]').hidden = !asking;
+    $('[data-order-actions]').hidden = asking;
+  };
   $('[data-order-clear]').addEventListener('click', () => {
-    if (!confirm(quote ? '¿Vaciar toda la lista?' : '¿Vaciar todo el pedido?')) return;
+    askClear(true);
+    $('[data-order-clear-no]').focus(); // La opción que no borra nada.
+    $('[data-order-confirm]').scrollIntoView({ block: 'nearest' });
+  });
+  $('[data-order-clear-no]').addEventListener('click', () => {
+    askClear(false);
+    $('[data-order-clear]').focus();
+  });
+  dialog.addEventListener('close', () => askClear(false));
+  $('[data-order-clear-yes]').addEventListener('click', async () => {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const exits = [...$('[data-order-lines]').children].map((line, i) =>
+        line.animate(
+          { opacity: [1, 0], translate: ['0 0', '3rem 0'] },
+          { duration: 220, delay: Math.min(i, 6) * 45, easing: 'ease-in', fill: 'both' },
+        ),
+      );
+      await Promise.all(exits.map((exit) => exit.finished));
+    }
     cart.clear();
     render();
     dialog.close();
