@@ -10,7 +10,7 @@ const clients: Record<string, SiteConfigInput> = {
   cero1group,
 };
 
-export const clientId = process.env.SITE_CLIENT || 'demo-base';
+export const clientId = process.env.SITE_CLIENT || 'cero1group';
 
 const input = clients[clientId];
 if (!input) {

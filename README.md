@@ -31,7 +31,7 @@ npm install
 | `npm test` | Prueba precios, horario, mensaje de WhatsApp y validación |
 | `npm run format` | Ordena el código |
 
-Para elegir el cliente, define `SITE_CLIENT` antes del comando. Sin esa variable se usa `demo-base`.
+Para elegir el cliente, define `SITE_CLIENT` antes del comando. Sin esa variable se usa `cero1group`.
 
 ```powershell
 $env:SITE_CLIENT = 'demo-restaurante'; npm run dev
@@ -66,7 +66,7 @@ Si cambias `SITE_CLIENT` después, vuelve a desplegar: la variable se lee al com
 
 1. En Cloudflare: **Workers & Pages → Create → Import a repository** y elige el repositorio.
 2. Nombre del proyecto: `cero1group`, igual que `name` en `wrangler.jsonc`.
-3. Build command: `SITE_CLIENT=cero1group npm run build`. Sin `SITE_CLIENT` se publica la demo.
+3. Build command: `npm run build`. Publica `cero1group`; para otro cliente, `SITE_CLIENT=<cliente> npm run build`.
 4. Deploy command: `npx wrangler deploy`.
 
 Si usas Pages en lugar de Workers, el mismo comando sirve y la carpeta de salida es `dist`. Los encabezados están en `public/_headers` y la versión de Node en `.node-version`.
