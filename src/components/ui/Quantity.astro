@@ -1,0 +1,52 @@
+---
+import Icon from './Icon.astro';
+
+/** Botones − y +. Van dentro de un elemento con data-dish; los maneja scripts/order.ts. */
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+---
+
+<div class="quantity needs-js" data-empty>
+  <button type="button" data-remove aria-label={`Quitar uno: ${name}`}>
+    <Icon name="minus" />
+  </button>
+  <span class="count">
+    <span class="sr-only">Cantidad: </span>
+    <span data-quantity>0</span>
+  </span>
+  <button type="button" data-add aria-label={`Agregar uno: ${name}`}>
+    <Icon name="plus" />
+  </button>
+</div>
+
+<style>
+  .quantity {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .quantity button {
+    display: grid;
+    place-items: center;
+    width: var(--touch);
+    height: var(--touch);
+    padding: 0;
+    border: 2px solid var(--color-control);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  .quantity[data-empty] :is([data-remove], .count) {
+    display: none;
+  }
+
+  .count {
+    min-width: 2ch;
+    font-weight: 700;
+    text-align: center;
+  }
+</style>

@@ -1,0 +1,96 @@
+---
+import { site } from '../../config/index.ts';
+import Button from '../ui/Button.astro';
+import SectionTitle from '../ui/SectionTitle.astro';
+
+const reviews = site.reviews!;
+const stars = (rating: number) => '★'.repeat(Math.round(rating)).padEnd(5, '☆');
+const formatDate = (date: string) =>
+  new Date(date).toLocaleDateString('es-PA', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<section id="resenas" class="section" aria-labelledby="titulo-resenas">
+  <div class="container">
+    <SectionTitle id="titulo-resenas">Reseñas</SectionTitle>
+    <p class="average reveal-left">
+      <span class="stars" aria-hidden="true">
+        {stars(reviews.averageRating)}
+      </span>
+      <strong>{reviews.averageRating.toFixed(1)} de 5</strong>
+      <span class="muted">en {reviews.totalReviews} reseñas de Google</span>
+    </p>
+    <ul>
+      {reviews.items.map((review) => (
+        <li class="reveal-tilt">
+          <p>
+            <span class="stars" aria-hidden="true">
+              {stars(review.rating)}
+            </span>
+            <span class="sr-only">{review.rating} de 5 estrellas</span>
+          </p>
+          <blockquote>{review.text}</blockquote>
+          <p class="muted">
+            {review.author}, <time datetime={review.date}>{formatDate(review.date)}</time>
+          </p>
+        </li>
+      ))}
+    </ul>
+    <Button href={reviews.googleReviewsUrl} variant="outline" external>
+      Ver todas en Google
+    </Button>
+  </div>
+</section>
+
+<style>
+  /* Queda por encima de las tarjetas mientras suben. */
+  ul + :global(.button) {
+    position: relative;
+  }
+
+  .average {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-2);
+  }
+
+  .stars {
+    letter-spacing: 0.1em;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-4);
+    margin-block: var(--space-6);
+  }
+
+  .average strong {
+    font-size: var(--text-xl);
+  }
+
+  li .stars {
+    color: var(--color-link);
+    font-size: var(--text-lg);
+  }
+
+  blockquote {
+    font-size: var(--text-lg);
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+  }
+
+  li .muted {
+    margin-top: auto;
+    font-size: var(--text-sm);
+  }
+</style>

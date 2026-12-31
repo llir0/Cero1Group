@@ -1,0 +1,293 @@
+---
+import { Image, Picture } from 'astro:assets';
+import { distributor, site } from '../../config/index.ts';
+import { clientImage, HERO_IMAGE } from '../../lib/images.ts';
+import { hasSection } from '../../lib/sections.ts';
+import Button from '../ui/Button.astro';
+import WhatsAppButton from '../ui/WhatsAppButton.astro';
+
+const { hero, business } = site;
+const showMenu = hasSection('menu');
+
+// El eslogan se repite hasta completar unas 80 letras, que dan la vuelta al círculo.
+const phrase = `${business.slogan} ✦ `;
+const ring = phrase.repeat(Math.max(1, Math.round(80 / phrase.length)));
+---
+
+<section id="inicio" class="hero" aria-labelledby="titulo-inicio">
+  <Picture
+    src={await clientImage(hero.image)}
+    alt={hero.imageAlt}
+    formats={['avif', 'webp']}
+    fallbackFormat="jpg"
+    widths={HERO_IMAGE.widths}
+    quality={HERO_IMAGE.quality}
+    sizes="100vw"
+    loading="eager"
+    decoding="sync"
+    fetchpriority="high"
+  />
+  <div class:list={['content container', { split: hero.featured }]}>
+    <div class="text">
+      <h1 id="titulo-inicio">
+        {hero.title.split(' ').map((word, i) => (
+          <>
+            <span class="word">
+              <span style={`--i:${i}`}>{word}</span>
+            </span>{' '}
+          </>
+        ))}
+      </h1>
+      <p>{hero.subtitle}</p>
+      <div class="actions">
+        {showMenu && (
+          <Button href={distributor ? '#catalogo' : '#menu'} variant="accent">
+            {distributor ? 'Ver el catálogo' : 'Ver el menú'}
+          </Button>
+        )}
+        <WhatsAppButton variant={showMenu ? 'outline' : 'accent'}>{hero.ctaLabel}</WhatsAppButton>
+      </div>
+    </div>
+    {hero.featured && (
+      <div class="featured">
+        <svg viewBox="0 0 500 500" aria-hidden="true">
+          <path id="aro" d="M250 250m-226 0a226 226 0 1 1 452 0a226 226 0 1 1-452 0" fill="none" />
+          <text>
+            <textPath href="#aro" textLength="1410">
+              {ring}
+            </textPath>
+          </text>
+        </svg>
+        <Image
+          src={await clientImage(hero.featured.image)}
+          class={hero.featured.spin ? 'turns' : undefined}
+          alt={hero.featured.imageAlt}
+          width={900}
+          height={900}
+          widths={[320, 480, 640, 900]}
+          sizes="(min-width: 64em) 34rem, 70vw"
+          fit="cover"
+          quality={60}
+          loading="eager"
+        />
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: calc(100svh - var(--header-height));
+    background: #222;
+    color: #fff;
+    overflow: clip;
+  }
+
+  .hero :global(picture),
+  .hero :global(picture img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* 0.6 garantiza 4.5:1 con texto blanco incluso si la foto es blanca; abajo se funde con la cinta. */
+  .hero :global(picture)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--color-primary), transparent 45%), rgb(0 0 0 / 0.6);
+  }
+
+  .content {
+    position: relative;
+    padding-block: var(--space-8) var(--space-12);
+  }
+
+  h1 {
+    font-size: var(--text-hero);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+  }
+
+  .word {
+    display: inline-block;
+    max-width: 100%;
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+    overflow: clip;
+  }
+
+  .word > span {
+    display: inline-block;
+    max-width: 100%;
+  }
+
+  p {
+    max-width: 40ch;
+    margin-block: var(--space-6);
+    font-size: var(--text-lg);
+  }
+
+  .featured {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(78vw, 46svh);
+    aspect-ratio: 1;
+    margin-inline: auto;
+  }
+
+  .featured > :global(*) {
+    grid-area: 1 / 1;
+  }
+
+  .featured svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: var(--color-accent);
+    font-size: 27px;
+    font-weight: 700;
+  }
+
+  .featured :global(img) {
+    width: 82%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+
+  .split {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: space-between;
+    gap: var(--space-6);
+    height: 100%;
+  }
+
+  @media (min-width: 48em) and (orientation: landscape) {
+    .hero {
+      align-items: center;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      align-items: center;
+      height: auto;
+    }
+
+    .featured {
+      width: min(44vw, 80svh, 38rem);
+    }
+  }
+
+  @keyframes word-rise {
+    from {
+      translate: 0 115%;
+      rotate: 8deg;
+    }
+  }
+
+  @keyframes zoom-out {
+    from {
+      scale: 1.25;
+    }
+  }
+
+  @keyframes plate-in {
+    from {
+      scale: 0.3;
+      rotate: -200deg;
+    }
+  }
+
+  @keyframes drift {
+    to {
+      translate: 0 14%;
+    }
+  }
+
+  @keyframes turn {
+    to {
+      rotate: 200deg;
+    }
+  }
+
+  @keyframes turn-back {
+    to {
+      rotate: -160deg;
+    }
+  }
+
+  @keyframes leave {
+    to {
+      opacity: 0;
+      translate: 0 -5rem;
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .hero {
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .word > span {
+      animation: word-rise 900ms var(--ease) calc(var(--i) * 90ms + 80ms) backwards;
+    }
+
+    p {
+      animation: load-up 700ms var(--ease) 450ms backwards;
+    }
+
+    .actions {
+      animation: load-up 700ms var(--ease) 580ms backwards;
+    }
+
+    .featured {
+      animation: plate-in 1400ms var(--ease) backwards;
+    }
+
+    .hero :global(picture img) {
+      animation: zoom-out 1800ms var(--ease) backwards;
+    }
+
+    @supports (animation-timeline: view()) {
+      .hero {
+        view-timeline: --hero;
+      }
+
+      .hero :global(picture img) {
+        animation:
+          zoom-out 1800ms var(--ease) backwards,
+          drift linear both;
+        animation-timeline: auto, --hero;
+        animation-range: normal, exit;
+      }
+
+      .featured :global(.turns),
+      .featured svg {
+        animation: turn linear both;
+        animation-timeline: --hero;
+        animation-range: exit;
+      }
+
+      .featured svg {
+        animation-name: turn-back;
+      }
+
+      .text:not(:focus-within) {
+        animation: leave ease-in both;
+        animation-timeline: --hero;
+        animation-range: exit 35% exit 100%;
+      }
+    }
+  }
+</style>

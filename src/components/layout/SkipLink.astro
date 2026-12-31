@@ -1,0 +1,23 @@
+<a class="skip" href="#contenido">
+  Saltar al contenido
+</a>
+
+<style>
+  .skip {
+    position: fixed;
+    top: var(--space-2);
+    left: var(--space-2);
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch);
+    padding: var(--space-2) var(--space-4);
+    background: #fff;
+    color: #1a1a1a;
+    border-radius: var(--radius);
+  }
+
+  .skip:not(:focus) {
+    transform: translateY(-200%);
+  }
+</style>

@@ -1,0 +1,24 @@
+---
+import type { ComponentProps } from 'astro/types';
+import { site } from '../../config/index.ts';
+import { whatsappUrl } from '../../lib/whatsapp.ts';
+import Button from './Button.astro';
+
+interface Props {
+  message?: string;
+  variant?: ComponentProps<typeof Button>['variant'];
+  class?: string;
+}
+const { message = site.contact.whatsappDefaultMessage, variant, class: className } = Astro.props;
+---
+
+<Button
+  href={whatsappUrl(site.contact.whatsapp, message)}
+  variant={variant}
+  class={className}
+  icon="whatsapp"
+  external
+  externalNote="abre WhatsApp en una pestaña nueva"
+>
+  <slot>Escribir por WhatsApp</slot>
+</Button>

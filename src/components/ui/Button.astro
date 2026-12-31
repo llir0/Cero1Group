@@ -1,0 +1,78 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon, { type IconName } from './Icon.astro';
+
+/** Con `href` es un enlace; sin él, un <button>. */
+interface Props extends HTMLAttributes<'a'> {
+  variant?: 'primary' | 'accent' | 'outline';
+  icon?: IconName;
+  /** Abre en otra pestaña y lo avisa a los lectores de pantalla. */
+  external?: boolean;
+  externalNote?: string;
+}
+
+const {
+  variant = 'primary',
+  icon,
+  external = false,
+  externalNote = 'abre en una pestaña nueva',
+  class: className,
+  href,
+  type = href ? undefined : 'button',
+  ...rest
+} = Astro.props;
+// TypeScript no sabe tipar una etiqueta que cambia: los atributos comunes son los de <a>.
+const Tag = (href ? 'a' : 'button') as 'a';
+const newTab = external ? { target: '_blank', rel: 'noopener' } : {};
+---
+
+<Tag class:list={['button', variant, className]} {href} {type} {...newTab} {...rest}>
+  {icon && <Icon name={icon} />}
+  <slot />
+  {external && <span class="sr-only">({externalNote})</span>}
+</Tag>
+
+<style is:global>
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-width: var(--touch);
+    max-width: 100%;
+    min-height: var(--touch);
+    padding: var(--space-2) var(--space-4);
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    font-weight: 600;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .button.primary {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #fff;
+  }
+
+  .button.accent {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .button.outline {
+    background: var(--color-bg);
+    border-color: var(--color-control);
+    color: var(--color-text);
+  }
+
+  @media (hover: hover) {
+    .button:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+</style>

@@ -1,0 +1,13 @@
+---
+import Button from '../components/ui/Button.astro';
+import { site } from '../config/index.ts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title={`Página no encontrada | ${site.business.name}`} auxiliary>
+  <div class="container section stack">
+    <h1>No encontramos esta página</h1>
+    <p>Puede que el enlace esté mal escrito o que la página ya no exista.</p>
+    <Button href="/">Volver al inicio</Button>
+  </div>
+</BaseLayout>

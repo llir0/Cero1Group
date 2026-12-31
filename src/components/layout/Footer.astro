@@ -1,0 +1,55 @@
+---
+import { site } from '../../config/index.ts';
+import { summarizeHours } from '../../lib/hours.ts';
+import FloatingWhatsApp from '../ui/FloatingWhatsApp.astro';
+import SocialLinks from '../ui/SocialLinks.astro';
+
+const { business, location, hours, creditUrl } = site;
+---
+
+<footer>
+  <div class="container stack">
+    <p class="name">{business.name}</p>
+    <p>{business.slogan}</p>
+    {location && (
+      <address>
+        {location.addressLine}, {location.district}, {location.province}
+      </address>
+    )}
+    {hours && (
+      <ul>
+        {summarizeHours(hours.days).map((line) => (
+          <li>{line}</li>
+        ))}
+      </ul>
+    )}
+    <SocialLinks />
+    <p class="muted">Sitio hecho por {creditUrl ? <a href={creditUrl}>Centrix</a> : 'Centrix'}</p>
+  </div>
+  <FloatingWhatsApp />
+</footer>
+
+<style>
+  footer {
+    /* El espacio extra evita que el botón flotante o la barra de pedido tapen el pie. */
+    padding-block: var(--space-12) calc(7rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-border);
+  }
+
+  .name {
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+
+  address {
+    font-style: normal;
+  }
+
+  .muted a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--touch);
+    min-height: var(--touch);
+  }
+</style>

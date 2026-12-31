@@ -1,0 +1,74 @@
+---
+import { restaurant } from '../../config/index.ts';
+import { capitalize } from '../../lib/hours.ts';
+import { specialsFor } from '../../lib/menu.ts';
+import { specialDays } from '../../lib/sections.ts';
+import DishItem from '../restaurant/DishItem.astro';
+import SectionTitle from '../ui/SectionTitle.astro';
+---
+
+<section
+  id="plato-del-dia"
+  class="section specials"
+  aria-labelledby="titulo-plato-del-dia"
+  data-special
+>
+  <div class="container">
+    <SectionTitle id="titulo-plato-del-dia">{restaurant!.dailySpecials.title}</SectionTitle>
+    {specialDays.map((day) => (
+      <div class="day reveal-pop" data-special-day={day}>
+        <p class="label" id={`dia-${day}`}>
+          <span class="needs-js">Hoy, {day}</span>
+          <span class="no-js">{capitalize(day)}</span>
+        </p>
+        <ul aria-labelledby={`dia-${day}`}>
+          {specialsFor(day).map((dish) => (
+            <DishItem dish={dish} />
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style is:global>
+  /* data-today y data-no-special los pone BaseLayout antes de pintar. */
+  html[data-no-special] [data-special],
+  html[data-today] [data-special-day] {
+    display: none;
+  }
+
+  html[data-today='lunes'] [data-special-day='lunes'],
+  html[data-today='martes'] [data-special-day='martes'],
+  html[data-today='miércoles'] [data-special-day='miércoles'],
+  html[data-today='jueves'] [data-special-day='jueves'],
+  html[data-today='viernes'] [data-special-day='viernes'],
+  html[data-today='sábado'] [data-special-day='sábado'],
+  html[data-today='domingo'] [data-special-day='domingo'] {
+    display: block;
+    --color-text-soft: var(--color-on-accent);
+    --color-border: currentColor;
+    padding: var(--space-3) var(--space-6);
+    border-radius: calc(var(--radius) * 2);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    box-shadow: var(--shadow);
+  }
+</style>
+
+<style>
+  .label {
+    padding-top: var(--space-4);
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+
+  .day :global(h3),
+  .day :global(.price) {
+    font-size: var(--text-xl);
+  }
+
+  .day :global(.dish:last-child) {
+    border-bottom: 0;
+  }
+</style>

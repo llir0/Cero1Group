@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+.env
+.wrangler/
+.impeccable/hook.cache.json
+
+# Notas internas de cada cliente: no van al repositorio
+src/clients/*/PENDIENTES.md

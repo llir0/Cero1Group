@@ -1,0 +1,141 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-height) + var(--space-4));
+  /* Al avanzar con Tab, nada enfocado queda bajo el botón flotante o la barra de pedido. */
+  scroll-padding-bottom: 6rem;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family:
+    var(--font-family, system-ui),
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--text-2xl);
+}
+
+h2 {
+  font-size: var(--text-xl);
+}
+
+h3 {
+  font-size: var(--text-lg);
+}
+
+p {
+  max-width: 70ch;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: var(--color-link);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Doble anillo, oscuro y claro: se distingue sobre cualquier fondo, incluida la foto de portada. */
+:focus-visible {
+  outline: 3px solid #1a1a1a;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px #ffffff;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+dialog {
+  margin: auto;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.7);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  button {
+    transition:
+      background-color 120ms,
+      border-color 120ms,
+      scale 150ms;
+  }
+
+  :is(.button, button):active {
+    scale: 0.94;
+  }
+
+  /* Las ventanas crecen al abrirse. */
+  dialog[open] {
+    transition:
+      opacity 250ms,
+      scale 250ms,
+      translate 250ms;
+  }
+
+  @starting-style {
+    dialog[open] {
+      opacity: 0;
+      scale: 0.9;
+      translate: 0 3rem;
+    }
+  }
+
+  @media (hover: hover) {
+    .button:hover {
+      scale: 1.05;
+    }
+  }
+}

@@ -1,0 +1,148 @@
+---
+import { distributor } from '../../config/index.ts';
+import { categories } from '../../lib/menu.ts';
+import ProductCard from '../distributor/ProductCard.astro';
+import DishItem from '../restaurant/DishItem.astro';
+import SectionTitle from '../ui/SectionTitle.astro';
+
+const [anchor, title] = distributor ? ['catalogo', 'Catálogo'] : ['menu', 'Menú'];
+---
+
+<section id={anchor} class="section" aria-labelledby="titulo-menu">
+  <div class="container">
+    <SectionTitle id="titulo-menu">{title}</SectionTitle>
+    <nav aria-label={`Categorías del ${title.toLowerCase()}`} data-categories>
+      <ul>
+        {categories.map(({ id, name }) => (
+          <li>
+            <a href={`#menu-${id}`}>{name}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    {categories.map(({ id, name, description, dishes, products }) => (
+      <div class="category" id={`menu-${id}`} data-category>
+        <h2 class="reveal-left" id={`titulo-menu-${id}`}>
+          {name}
+        </h2>
+        {description && <p class="muted reveal-left">{description}</p>}
+        <ul class:list={{ products: products.length }} aria-labelledby={`titulo-menu-${id}`}>
+          {dishes.map((dish) => (
+            <DishItem dish={dish} />
+          ))}
+          {products.map((product) => (
+            // Un producto que quedaría solo en su fila la ocupa completa.
+            <ProductCard product={product} wide={products.filter((p) => !p.options).length === 1} />
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  nav {
+    position: sticky;
+    top: var(--header-height);
+    z-index: 5;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--space-4));
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+    scrollbar-width: thin;
+  }
+
+  :global(html:not(.js)) nav {
+    top: 0;
+  }
+
+  nav ul {
+    display: flex;
+    gap: var(--space-2);
+    width: max-content;
+  }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch);
+    padding-inline: var(--space-4);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  nav a[aria-current] {
+    background: var(--color-primary);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .category {
+    padding-top: var(--space-8);
+    scroll-margin-top: 3.5rem; /* alto de la barra de categorías */
+  }
+
+  .category h2 {
+    width: fit-content;
+    font-size: var(--text-xl);
+  }
+
+  .products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.25rem), 1fr));
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+
+  @media (min-width: 48em) {
+    .products {
+      grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+      gap: var(--space-4);
+    }
+  }
+
+  .category :global(.dish h3) {
+    font-size: var(--text-lg);
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-categories]')!;
+  const sections = [...document.querySelectorAll('[data-category]')];
+  const visible = new Set<Element>();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) visible.add(target);
+        else visible.delete(target);
+      }
+      const current = sections.find((section) => visible.has(section));
+      if (!current) return;
+      for (const link of bar.querySelectorAll('a')) {
+        const active = link.hash === `#${current.id}`;
+        if (active === link.hasAttribute('aria-current')) continue;
+        if (!active) link.removeAttribute('aria-current');
+        else {
+          link.setAttribute('aria-current', 'true');
+          // Con el foco en la barra, moverla escondería el enlace enfocado.
+          if (!bar.contains(document.activeElement))
+            bar.scrollTo({ left: link.offsetLeft - bar.offsetLeft - 16 });
+        }
+      }
+    },
+    // Cuenta como visible lo que pasa por la franja justo debajo de las dos barras fijas.
+    { rootMargin: '-160px 0px -60% 0px' },
+  );
+  sections.forEach((section) => observer.observe(section));
+  // El navegador da por visible un enlace cortado por el borde: al enfocarlo se muestra entero.
+  bar.addEventListener('focusin', (e) =>
+    (e.target as Element).scrollIntoView({ block: 'nearest', inline: 'nearest' }),
+  );
+</script>

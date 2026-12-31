@@ -1,0 +1,159 @@
+---
+import { Image } from 'astro:assets';
+import type { Product } from '../../config/schema.ts';
+import { clientImage } from '../../lib/images.ts';
+import Quantity from '../ui/Quantity.astro';
+import WhatsAppButton from '../ui/WhatsAppButton.astro';
+
+interface Props {
+  product: Product;
+  /** Ocupa toda la fila aunque no tenga medidas. */
+  wide?: boolean;
+}
+const { wide } = Astro.props;
+const { id, name, description, options, image, imageAlt } = Astro.props.product;
+// Cada medida se cotiza por separado: lleva su propia cantidad y su propio id.
+const rows = options
+  ? options.map((option, i) => ({ id: `${id}-${i}`, label: option, name: `${name}, ${option}` }))
+  : [{ id, label: undefined, name }];
+---
+
+<li class:list={['product', 'reveal', { wide: wide || options }]}>
+  <div class="photo">
+    <Image
+      src={await clientImage(image)}
+      alt={imageAlt}
+      width={220}
+      height={220}
+      widths={[220, 440]}
+      sizes="(min-width: 48em) 13rem, 45vw"
+      quality={65}
+    />
+  </div>
+  <div class="info">
+    <h3>{name}</h3>
+    {description && <p class="muted">{description}</p>}
+    <div class="rows">
+      {rows.map((row) => (
+        <div class="row" data-dish={row.id} data-name={row.name}>
+          {row.label && <span>{row.label}</span>}
+          <Quantity name={row.name} />
+        </div>
+      ))}
+    </div>
+    <WhatsAppButton
+      class="no-js"
+      variant="outline"
+      message={`Hola, quiero una cotización:\n1 × ${name}`}
+    >
+      Cotizar<span class="sr-only">: {name}, por WhatsApp</span>
+    </WhatsAppButton>
+  </div>
+</li>
+
+<style>
+  .product {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+  }
+
+  .photo {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    max-width: 13rem;
+    aspect-ratio: 1;
+    margin-inline: auto;
+    border-radius: 50%;
+    /* Fondo claro fijo: los productos blancos se distinguen también en modo oscuro. */
+    background: color-mix(in srgb, var(--color-primary) 18%, #fff);
+    background: hsl(from var(--color-primary) h 65% 89%);
+  }
+
+  .photo :global(img) {
+    width: 72%;
+    height: auto;
+    transition: scale 300ms ease-out;
+  }
+
+  .info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .info h3 {
+    font-size: 1rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .rows {
+    margin-top: auto;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+
+  .row > span {
+    margin-right: auto;
+    font-weight: 600;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  .wide .rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: var(--space-2) var(--space-8);
+    margin-top: 0;
+  }
+
+  @media (min-width: 48em) {
+    .wide {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--space-6);
+    }
+
+    .wide .photo {
+      width: 11rem;
+      flex: none;
+      margin: 0;
+    }
+  }
+
+  @keyframes product-in {
+    from {
+      scale: 0.5;
+      rotate: -14deg;
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .product:hover .photo :global(img) {
+      scale: 1.1;
+    }
+
+    @supports (animation-timeline: view()) {
+      .photo :global(img) {
+        animation: product-in ease-out both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 35%;
+      }
+    }
+  }
+</style>

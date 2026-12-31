@@ -1,0 +1,73 @@
+---
+import Icon from '../ui/Icon.astro';
+---
+
+<button
+  class="toggle needs-js"
+  type="button"
+  aria-expanded="false"
+  aria-controls="menu-principal"
+  aria-label="Menú de navegación"
+  data-nav-toggle
+>
+  <span class="open">
+    <Icon name="menu" />
+  </span>
+  <span class="close">
+    <Icon name="close" />
+  </span>
+</button>
+
+<style>
+  .toggle {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--touch);
+    height: var(--touch);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+  }
+
+  span {
+    display: grid;
+  }
+
+  .toggle[aria-expanded='false'] .close,
+  .toggle[aria-expanded='true'] .open {
+    display: none;
+  }
+
+  @media (min-width: 64em) {
+    .toggle {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]')!;
+  const header = toggle.closest('header')!;
+  const nav = document.getElementById('menu-principal')!;
+  const isOpen = () => toggle.ariaExpanded === 'true';
+  const setOpen = (open: boolean) => {
+    toggle.ariaExpanded = String(open);
+    nav.toggleAttribute('data-open', open);
+  };
+  const closeAndFocus = () => {
+    if (!isOpen()) return;
+    setOpen(false);
+    toggle.focus({ preventScroll: true });
+  };
+
+  toggle.addEventListener('click', () => setOpen(!isOpen()));
+  nav.addEventListener('click', (e) => (e.target as Element).closest('a') && closeAndFocus());
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && closeAndFocus());
+  // Si el foco o el toque sale del encabezado, el menú abierto taparía el contenido.
+  header.addEventListener('focusout', (e) => {
+    if (e.relatedTarget && !header.contains(e.relatedTarget as Node)) setOpen(false);
+  });
+  document.addEventListener('click', (e) => !header.contains(e.target as Node) && setOpen(false));
+</script>

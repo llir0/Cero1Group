@@ -1,0 +1,120 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/utilities.css';
+import '../styles/motion.css';
+import { getImage } from 'astro:assets';
+import Footer from '../components/layout/Footer.astro';
+import Header from '../components/layout/Header.astro';
+import SkipLink from '../components/layout/SkipLink.astro';
+import { restaurant, site } from '../config/index.ts';
+import { textOn } from '../lib/contrast.ts';
+import { clientImage, HERO_IMAGE } from '../lib/images.ts';
+import { businessJsonLd } from '../lib/schema-org.ts';
+import { hasSection, specialDays } from '../lib/sections.ts';
+import { absoluteUrl, ogImageUrl } from '../lib/seo.ts';
+
+interface Props {
+  title?: string;
+  /** Páginas auxiliares (404): sin datos estructurados, sin precarga y fuera de buscadores. */
+  auxiliary?: boolean;
+}
+const { title = site.seo.title, auxiliary = false } = Astro.props;
+const { brand, seo, business } = site;
+
+const ogImage = await ogImageUrl();
+const canonical = absoluteUrl(Astro.url.pathname);
+const heroPreload =
+  !auxiliary && hasSection('hero')
+    ? await getImage({ ...HERO_IMAGE, src: await clientImage(site.hero.image), format: 'avif' })
+    : undefined;
+
+const icon = business.icon ? (await clientImage(business.icon)).src : '/favicon.svg';
+
+const RADIUS = { none: '0', sm: '6px', md: '14px' };
+const theme = [
+  `--color-primary:${brand.primaryColor}`,
+  `--color-accent:${brand.accentColor}`,
+  `--color-on-accent:${textOn(brand.accentColor)}`,
+  `--radius:${RADIUS[brand.radius]}`,
+  brand.fontFamily && `--font-family:'${brand.fontFamily.name}'`,
+]
+  .filter(Boolean)
+  .join(';');
+const fontFace =
+  brand.fontFamily &&
+  `@font-face{font-family:'${brand.fontFamily.name}';src:url('/fonts/${brand.fontFamily.file}') format('woff2');font-weight:100 900;font-display:swap}`;
+---
+
+<!doctype html>
+<html lang="es" style={theme} data-dark={brand.darkMode || undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={seo.description} />
+    {seo.keywords.length > 0 && <meta name="keywords" content={seo.keywords.join(', ')} />}
+    {auxiliary ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <link rel="canonical" href={canonical} />
+    )}
+    <meta name="theme-color" content={brand.primaryColor} />
+    <link rel="icon" href={icon} />
+    {heroPreload && (
+      <link
+        rel="preload"
+        as="image"
+        type="image/avif"
+        imagesrcset={heroPreload.srcSet.attribute}
+        imagesizes="100vw"
+        fetchpriority="high"
+      />
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_PA" />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={seo.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={seo.description} />
+    <meta name="twitter:image" content={ogImage} />
+    {fontFace && <style is:inline set:html={fontFace} />}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    {restaurant && <script // Antes de pintar: así el plato de hoy aparece sin saltos en la página.
+      is:inline
+      define:vars={{ specialDays }}
+    >
+      const days = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+      const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Panama' }));
+      const today = days[now.getDay()];
+      document.documentElement.dataset.today = today;
+      if (!specialDays.includes(today)) document.documentElement.dataset.noSpecial = '';
+    </script>}
+    {!auxiliary && (
+      <script is:inline type="application/ld+json" set:html={businessJsonLd(ogImage)} />
+    )}
+  </head>
+  <body>
+    <SkipLink />
+    <Header home={auxiliary ? '/' : ''} />
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+    box-shadow: none;
+  }
+</style>

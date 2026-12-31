@@ -1,0 +1,6 @@
+{
+  // Cloudflare solo sirve los archivos que genera el build; no hay código en el servidor.
+  "name": "cero1group",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+}

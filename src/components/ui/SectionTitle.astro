@@ -1,0 +1,72 @@
+---
+interface Props {
+  id: string;
+}
+---
+
+<h2 id={Astro.props.id}>
+  <span>
+    <slot />
+  </span>
+</h2>
+
+<style>
+  h2 {
+    margin-bottom: var(--space-8);
+    font-size: var(--text-2xl);
+    letter-spacing: -0.02em;
+  }
+
+  /* El texto sube desde detrás de la raya, que se dibuja al mismo tiempo. */
+  span {
+    display: block;
+    padding-bottom: 0.15em;
+  }
+
+  h2::after {
+    content: '';
+    display: block;
+    width: 5rem;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--color-accent);
+    transform-origin: left;
+  }
+
+  @keyframes title-rise {
+    from {
+      translate: 0 100%;
+      clip-path: inset(0 0 100%);
+    }
+    to {
+      translate: 0;
+      clip-path: inset(0 0 -10%);
+    }
+  }
+
+  @keyframes title-line {
+    from {
+      scale: 0 1;
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      h2 {
+        view-timeline: --title;
+      }
+
+      span,
+      h2::after {
+        animation: title-rise ease-out both;
+        animation-timeline: --title;
+        animation-range: entry 20% cover 28%;
+      }
+
+      h2::after {
+        animation-name: title-line;
+        animation-range: entry 60% cover 40%;
+      }
+    }
+  }
+</style>

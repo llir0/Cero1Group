@@ -1,0 +1,370 @@
+---
+import { distributor, restaurant, site } from '../../config/index.ts';
+import { toCents } from '../../lib/money.ts';
+import Button from '../ui/Button.astro';
+
+// Una distribuidora cotiza: la misma lista, sin precios ni modo de entrega.
+const quote = Boolean(distributor);
+const words = quote
+  ? {
+      title: 'Tu cotización',
+      empty: 'Agrega productos con el botón +.',
+      review: 'Revisar cotización',
+      lines: 'Productos',
+      note: 'Te enviamos los precios por WhatsApp.',
+      nameError: 'Escribe tu nombre para saber de quién es la cotización.',
+      send: 'Pedir cotización por WhatsApp',
+      clear: 'Vaciar lista',
+    }
+  : {
+      title: 'Tu pedido',
+      empty: 'Agrega platos con el botón +.',
+      review: 'Revisar pedido',
+      lines: 'Platos',
+      note: 'El precio final y el delivery se confirman por WhatsApp.',
+      nameError: 'Escribe tu nombre para saber de quién es el pedido.',
+      send: 'Enviar pedido por WhatsApp',
+      clear: 'Vaciar pedido',
+    };
+const modes = [
+  { value: 'delivery', label: 'Delivery', enabled: restaurant?.delivery.enabled },
+  { value: 'takeaway', label: 'Retiro en local', enabled: restaurant?.takeaway.enabled },
+].filter((mode) => mode.enabled);
+---
+
+<aside
+  class="panel needs-js"
+  aria-label={words.title}
+  data-order
+  data-phone={site.contact.whatsapp}
+  data-quote={quote || undefined}
+  data-symbol={restaurant?.currencySymbol}
+  data-minimum={toCents(restaurant?.delivery.minimumOrder ?? 0)}
+>
+  <p class="title">{words.title}</p>
+  <p class="empty muted">{words.empty}</p>
+  <div class="filled">
+    <p>
+      <span data-order-count></span>
+      {!quote && <strong data-order-subtotal></strong>}
+    </p>
+    <Button data-order-review aria-haspopup="dialog">
+      {words.review}
+    </Button>
+  </div>
+</aside>
+<p class="sr-only" aria-live="polite" data-order-live></p>
+
+<dialog data-order-dialog aria-labelledby="titulo-pedido">
+  <div class="head">
+    <h2 id="titulo-pedido" tabindex="-1" autofocus>
+      {words.title}
+    </h2>
+    <Button variant="outline" icon="close" data-order-close>
+      Cerrar
+    </Button>
+  </div>
+  <ul data-order-lines aria-label={words.lines}></ul>
+  {!quote && (
+    <p class="subtotal">
+      <strong>
+        Subtotal: <span data-order-subtotal></span>
+      </strong>
+    </p>
+  )}
+  <p class="muted">{words.note}</p>
+
+  <form novalidate data-order-form>
+    <div class="field">
+      <label for="pedido-nombre">Nombre (obligatorio)</label>
+      <input
+        id="pedido-nombre"
+        name="customer"
+        autocomplete="name"
+        maxlength="80"
+        required
+        aria-describedby="error-customer"
+      />
+      <p class="error" id="error-customer" hidden>
+        {words.nameError}
+      </p>
+    </div>
+
+    {quote ? (
+      <>
+        <div class="field">
+          <label for="pedido-empresa">Empresa</label>
+          <input id="pedido-empresa" name="company" autocomplete="organization" maxlength="100" />
+        </div>
+        <div class="field">
+          <label for="pedido-direccion">Dirección de entrega</label>
+          <input
+            id="pedido-direccion"
+            name="address"
+            autocomplete="street-address"
+            maxlength="200"
+          />
+        </div>
+      </>
+    ) : (
+      <>
+        <fieldset class="field" aria-describedby="error-mode">
+          <legend>¿Cómo lo recibes? (obligatorio)</legend>
+          {modes.map(({ value, label }) => (
+            <label class="choice">
+              <input type="radio" name="mode" value={value} required checked={modes.length === 1} />
+              {label}
+            </label>
+          ))}
+          <p class="error" id="error-mode" hidden>
+            Elige si quieres delivery o retirar en el local.
+          </p>
+        </fieldset>
+
+        <div data-delivery-fields hidden>
+          <p class="notice" data-minimum-warning hidden></p>
+          <div class="field">
+            <label for="pedido-zona">Zona de entrega</label>
+            <select id="pedido-zona" name="zone">
+              <option value="">Elige tu zona</option>
+              {restaurant!.delivery.zones.map((zone) => (
+                <option>{zone}</option>
+              ))}
+            </select>
+          </div>
+          <div class="field">
+            <label for="pedido-direccion">Dirección o referencia</label>
+            <input
+              id="pedido-direccion"
+              name="address"
+              autocomplete="street-address"
+              maxlength="200"
+            />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="pedido-pago">Método de pago</label>
+          <select id="pedido-pago" name="payment">
+            <option value="">Lo decido después</option>
+            {restaurant!.paymentMethods.map((method) => (
+              <option>{method}</option>
+            ))}
+          </select>
+        </div>
+      </>
+    )}
+    <div class="field">
+      <label for="pedido-nota">Nota</label>
+      <textarea id="pedido-nota" name="note" rows="2" maxlength="300"></textarea>
+    </div>
+
+    <div class="actions">
+      <Button type="submit" icon="whatsapp">
+        {words.send}
+        <span class="sr-only"> (abre WhatsApp en una pestaña nueva)</span>
+      </Button>
+      <Button variant="outline" data-order-clear>
+        {words.clear}
+      </Button>
+    </div>
+    <p role="status" data-order-sent></p>
+  </form>
+</dialog>
+
+<style is:global>
+  .order-dot {
+    position: fixed;
+    z-index: 30;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: var(--shadow);
+    pointer-events: none;
+  }
+</style>
+
+<style>
+  .title {
+    font-weight: 700;
+  }
+
+  .panel :global(.button) {
+    flex: none;
+  }
+
+  html[data-has-order] .empty,
+  html:not([data-has-order]) .filled {
+    display: none;
+  }
+
+  @media (max-width: 63.99em) {
+    .panel {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 15;
+      padding: var(--space-2) max(var(--space-4), env(safe-area-inset-right))
+        calc(var(--space-2) + env(safe-area-inset-bottom))
+        max(var(--space-4), env(safe-area-inset-left));
+      background: var(--color-bg);
+      border-top: 1px solid var(--color-border);
+      box-shadow: 0 -4px 16px rgb(0 0 0 / 0.12);
+    }
+
+    html:not([data-has-order]) .panel,
+    .title {
+      display: none;
+    }
+
+    .filled {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .filled p {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-2);
+      line-height: 1.3;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .panel {
+      position: sticky;
+      top: calc(var(--header-height) + var(--space-6));
+      padding: var(--space-6);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      background: var(--color-bg);
+    }
+
+    .filled p {
+      display: flex;
+      justify-content: space-between;
+      margin-block: var(--space-2) var(--space-4);
+    }
+
+    .filled :global(.button) {
+      width: 100%;
+    }
+  }
+
+  dialog {
+    width: min(100vw - 1rem, 34rem);
+    max-width: none;
+    max-height: calc(100dvh - 1rem);
+    padding: var(--space-4);
+    overflow-y: auto;
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+
+  h2 {
+    font-size: var(--text-xl);
+  }
+
+  h2:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  ul :global(li) {
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .subtotal {
+    margin-top: var(--space-3);
+  }
+
+  form {
+    margin-top: var(--space-6);
+  }
+
+  .field {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    border: 0;
+  }
+
+  label,
+  legend {
+    font-weight: 600;
+  }
+
+  input:not([type='radio']),
+  select,
+  textarea {
+    width: 100%;
+    min-height: var(--touch);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+  }
+
+  input[aria-invalid='true']:not([type='radio']) {
+    border: 2px solid var(--color-error);
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--touch);
+    font-weight: 400;
+  }
+
+  .choice input {
+    width: 1.5rem;
+    height: 1.5rem;
+    accent-color: var(--color-primary);
+  }
+
+  .error {
+    color: var(--color-error);
+    font-weight: 600;
+  }
+
+  .notice {
+    margin-bottom: var(--space-4);
+    padding: var(--space-3);
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-surface);
+  }
+
+  [role='status']:not(:empty) {
+    margin-top: var(--space-4);
+    font-weight: 600;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .panel {
+      transition: translate 300ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @starting-style {
+      .panel {
+        translate: 0 100%;
+      }
+    }
+  }
+</style>
+
+<script>
+  import { initOrder } from '../../scripts/order.ts';
+  initOrder();
+</script>

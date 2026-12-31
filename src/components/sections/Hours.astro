@@ -1,0 +1,103 @@
+---
+import { site } from '../../config/index.ts';
+import { capitalize, DAYS, formatDay } from '../../lib/hours.ts';
+import SectionTitle from '../ui/SectionTitle.astro';
+
+const { days, note } = site.hours!;
+---
+
+<section id="horario" class="section" aria-labelledby="titulo-horario">
+  <div class="container">
+    <SectionTitle id="titulo-horario">Horario</SectionTitle>
+    <p class="status needs-js" data-open-status={JSON.stringify(days)}></p>
+    <table>
+      <caption class="sr-only">Horario de atención por día</caption>
+      <thead class="sr-only">
+        <tr>
+          <th scope="col">Día</th>
+          <th scope="col">Horario</th>
+        </tr>
+      </thead>
+      <tbody>
+        {DAYS.map((day) => (
+          <tr class="reveal-left" data-hours-day={day}>
+            <th scope="row">{capitalize(day)}</th>
+            <td>{formatDay(days[day])}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    {note && <p class="muted">{note}</p>}
+  </div>
+</section>
+
+<style>
+  .status {
+    min-height: 1.6em;
+    margin-bottom: var(--space-4);
+    font-weight: 700;
+  }
+
+  .status::before {
+    content: '';
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-right: var(--space-2);
+    border: 2px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .status[data-open]::before {
+    background: currentColor;
+  }
+
+  table {
+    width: 100%;
+    max-width: 32rem;
+    border-collapse: collapse;
+  }
+
+  tbody th,
+  td {
+    padding: var(--space-3) var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+    font-weight: 400;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  td {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  tr[aria-current] :is(th, td) {
+    font-weight: 700;
+    border-bottom: 2px solid var(--color-accent);
+  }
+
+  .muted {
+    margin-top: var(--space-4);
+  }
+</style>
+
+<script>
+  import { isOpen, panamaNow, type WeekHours } from '../../lib/hours.ts';
+
+  const status = document.querySelector<HTMLElement>('[data-open-status]')!;
+  const week: WeekHours = JSON.parse(status.dataset.openStatus!);
+  const update = () => {
+    const open = isOpen(week);
+    const text = open ? 'Abierto ahora' : 'Cerrado ahora';
+    if (status.textContent !== text) status.textContent = text;
+    status.toggleAttribute('data-open', open);
+    const { day } = panamaNow();
+    document.querySelectorAll<HTMLElement>('[data-hours-day]').forEach((row) => {
+      if (row.dataset.hoursDay === day) row.setAttribute('aria-current', 'date');
+      else row.removeAttribute('aria-current');
+    });
+  };
+  update();
+  setInterval(update, 60_000);
+</script>

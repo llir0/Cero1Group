@@ -1,0 +1,132 @@
+---
+import { Image } from 'astro:assets';
+import { restaurant } from '../../config/index.ts';
+import { clientImage } from '../../lib/images.ts';
+import type { Dish } from '../../lib/menu.ts';
+import { formatMoney } from '../../lib/money.ts';
+import { orderingEnabled } from '../../lib/sections.ts';
+import Quantity from '../ui/Quantity.astro';
+import WhatsAppButton from '../ui/WhatsAppButton.astro';
+
+interface Props {
+  dish: Dish;
+}
+const { id, name, description, cents, image, imageAlt, tags, available } = Astro.props.dish;
+const price = formatMoney(cents, restaurant!.currencySymbol);
+const canOrder = orderingEnabled && available;
+---
+
+<li
+  class:list={['dish', 'reveal', { 'sold-out': !available }]}
+  data-dish={canOrder ? id : undefined}
+  data-name={name}
+  data-cents={cents}
+>
+  <h3>{name}</h3>
+  <p class="price">{price}</p>
+  <div class="details">
+    <p class="muted">{description}</p>
+    {tags.length > 0 && (
+      <ul class="tags" aria-label="Etiquetas">
+        {tags.map((tag) => (
+          <li>{tag}</li>
+        ))}
+      </ul>
+    )}
+    {!available && <p class="notice">Agotado hoy</p>}
+  </div>
+  {image && (
+    <Image
+      class="photo spin"
+      src={await clientImage(image)}
+      alt={imageAlt!}
+      width={96}
+      height={96}
+      widths={[96, 192]}
+      sizes="96px"
+      fit="cover"
+      quality={60}
+    />
+  )}
+  {canOrder && (
+    <div class="order">
+      <WhatsAppButton
+        class="no-js"
+        variant="outline"
+        message={`Hola, quiero hacer un pedido:\n1 × ${name} — ${price}`}
+      >
+        Pedir por WhatsApp<span class="sr-only">: {name}</span>
+      </WhatsAppButton>
+      <Quantity name={name} />
+    </div>
+  )}
+</li>
+
+<style>
+  .dish {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-1) var(--space-4);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .price {
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .details {
+    grid-column: 1;
+  }
+
+  .photo {
+    grid-column: 2;
+    justify-self: end;
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+
+  .order {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  .tags li {
+    padding: 0 var(--space-2);
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius);
+    font-size: var(--text-sm);
+  }
+
+  .tags li::first-letter {
+    text-transform: uppercase;
+  }
+
+  /* Atenuado sin bajar de 4.5:1. */
+  .sold-out :is(h3, .price) {
+    color: var(--color-text-soft);
+    font-weight: 400;
+  }
+
+  .sold-out .photo {
+    filter: grayscale(1);
+    opacity: 0.6;
+  }
+
+  .notice {
+    margin-top: var(--space-2);
+    font-weight: 700;
+  }
+</style>

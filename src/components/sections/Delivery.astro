@@ -1,0 +1,139 @@
+---
+import { distributor, restaurant } from '../../config/index.ts';
+import { formatMoney, toCents } from '../../lib/money.ts';
+import SectionTitle from '../ui/SectionTitle.astro';
+
+function deliveryFacts() {
+  const { delivery, paymentMethods, currencySymbol } = restaurant!;
+  const money = (amount: number) => formatMoney(toCents(amount), currencySymbol);
+  const { fee, minimumOrder } = delivery;
+  return [
+    ['Zonas', delivery.zones.join(', ')],
+    ['Costo', fee === undefined ? undefined : fee === 0 ? 'Gratis' : money(fee)],
+    ['Pedido mínimo', minimumOrder && money(minimumOrder)],
+    ['Horario', delivery.hours],
+    ['Métodos de pago', paymentMethods.join(', ')],
+  ].filter(([, value]) => value);
+}
+
+const { anchor, title, facts, notes } = distributor
+  ? {
+      anchor: 'como-comprar',
+      title: 'Cómo comprar',
+      facts: distributor.steps.map((step, i) => [`${i + 1}. ${step.title}`, step.text]),
+      notes: [distributor.note],
+    }
+  : {
+      anchor: 'delivery',
+      title: 'Delivery',
+      facts: deliveryFacts(),
+      notes: [
+        restaurant!.delivery.note,
+        'El precio final y el delivery se confirman por WhatsApp.',
+      ],
+    };
+---
+
+<section id={anchor} class="section" aria-labelledby="titulo-delivery">
+  <div class="container stack">
+    <SectionTitle id="titulo-delivery">{title}</SectionTitle>
+    <div class="road" aria-hidden="true">
+      <svg viewBox="0 0 120 84">
+        <rect x="4" y="14" width="38" height="32" rx="5" fill="var(--color-accent)"></rect>
+        <path d="M12 24h22M12 32h14" stroke="var(--color-on-accent)" stroke-width="3"></path>
+        <path
+          d="M8 50h46l8 12h18l10-38h-9M90 24l10 40"
+          fill="none"
+          stroke="var(--color-link)"
+          stroke-width="8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        ></path>
+        <path d="M10 50h42c4 0 6 4 6 12H14c-6 0-8-8-4-12z" fill="var(--color-link)"></path>
+        {[26, 98].map((x) => (
+          <g class="wheel" style={`transform-origin:${x}px 68px`}>
+            <circle
+              cx={x}
+              cy="68"
+              r="12"
+              fill="var(--color-bg)"
+              stroke="currentColor"
+              stroke-width="6"
+            />
+            <path d={`M${x - 9} 68h18M${x} 59v18`} stroke="currentColor" stroke-width="2" />
+          </g>
+        ))}
+      </svg>
+    </div>
+    <dl>
+      {facts.map(([label, value]) => (
+        <div class="reveal">
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+    {notes.map((note) => note && <p class="muted">{note}</p>)}
+  </div>
+</section>
+
+<style>
+  .road {
+    container-type: inline-size;
+    border-bottom: 4px dashed var(--color-control);
+  }
+
+  .road svg {
+    display: block;
+    width: 8rem;
+    margin-bottom: -2px;
+  }
+
+  @keyframes ride {
+    from {
+      translate: -9rem 0;
+    }
+    to {
+      translate: calc(100cqw - 8rem) 0;
+    }
+  }
+
+  @keyframes roll {
+    to {
+      rotate: 1080deg;
+    }
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-4) var(--space-8);
+  }
+
+  dt {
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .road {
+        view-timeline: --road;
+      }
+
+      .road svg,
+      .wheel {
+        animation: ride linear both;
+        animation-timeline: --road;
+        animation-range: cover 5% cover 75%;
+      }
+
+      .wheel {
+        animation-name: roll;
+      }
+    }
+  }
+</style>

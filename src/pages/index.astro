@@ -1,0 +1,94 @@
+---
+import OrderPanel from '../components/restaurant/OrderPanel.astro';
+import About from '../components/sections/About.astro';
+import Contact from '../components/sections/Contact.astro';
+import DailySpecials from '../components/sections/DailySpecials.astro';
+import Delivery from '../components/sections/Delivery.astro';
+import Gallery from '../components/sections/Gallery.astro';
+import Hero from '../components/sections/Hero.astro';
+import Hours from '../components/sections/Hours.astro';
+import Location from '../components/sections/Location.astro';
+import Menu from '../components/sections/Menu.astro';
+import Reviews from '../components/sections/Reviews.astro';
+import Ribbon from '../components/ui/Ribbon.astro';
+import { site } from '../config/index.ts';
+import type { SectionId } from '../config/schema.ts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { activeSections, hasSection, orderingEnabled } from '../lib/sections.ts';
+
+const COMPONENTS = {
+  hero: Hero,
+  dailySpecials: DailySpecials,
+  menu: Menu,
+  delivery: Delivery,
+  about: About,
+  hours: Hours,
+  location: Location,
+  gallery: Gallery,
+  reviews: Reviews,
+  contact: Contact,
+};
+
+// Las secciones con platos que van seguidas comparten una zona con el panel del pedido al lado.
+const isDishSection = (id: SectionId) =>
+  orderingEnabled && (id === 'menu' || id === 'dailySpecials');
+const blocks: { dishes: boolean; ids: SectionId[] }[] = [];
+for (const { id } of activeSections) {
+  const dishes = isDishSection(id);
+  const last = blocks.at(-1);
+  if (dishes && last?.dishes) last.ids.push(id);
+  else blocks.push({ dishes, ids: [id] });
+}
+const orderBlock = blocks.findLast((block) => block.dishes);
+---
+
+<BaseLayout>
+  {!hasSection('hero') && <h1 class="sr-only">{site.business.name}</h1>}
+  {blocks.map((block) => {
+    const sections = block.ids.map((id) => {
+      const Section = COMPONENTS[id];
+      return id === 'hero' ? (
+        <>
+          <Section />
+          <Ribbon />
+        </>
+      ) : (
+        <Section />
+      );
+    });
+    return block === orderBlock ? (
+      <div class="order-zone">
+        <div>{sections}</div>
+        <div>
+          <OrderPanel />
+        </div>
+      </div>
+    ) : (
+      sections
+    );
+  })}
+</BaseLayout>
+
+<style>
+  .order-zone :global(.section) {
+    background: none;
+  }
+
+  .order-zone :global(.section + .section) {
+    padding-top: 0;
+  }
+
+  @media (min-width: 64em) {
+    .order-zone {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 18rem;
+      max-width: 72rem;
+      margin-inline: auto;
+      padding-right: var(--space-8);
+    }
+
+    .order-zone > :last-child {
+      padding-block: var(--space-16);
+    }
+  }
+</style>

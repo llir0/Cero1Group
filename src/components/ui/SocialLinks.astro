@@ -1,0 +1,26 @@
+---
+import { site } from '../../config/index.ts';
+import Button from './Button.astro';
+
+const { instagram, facebook, tiktok } = site.contact;
+const links = [
+  { name: 'Instagram', icon: 'instagram', href: instagram },
+  { name: 'Facebook', icon: 'facebook', href: facebook },
+  { name: 'TikTok', icon: 'tiktok', href: tiktok },
+] as const;
+---
+
+{links.some((l) => l.href) && (
+  <ul class="actions">
+    {links.map(
+      ({ name, icon, href }) =>
+        href && (
+          <li>
+            <Button href={href} icon={icon} variant="outline" external>
+              {name}
+            </Button>
+          </li>
+        ),
+    )}
+  </ul>
+)}

@@ -1,0 +1,176 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { site } from '../../config/index.ts';
+import { clientImage } from '../../lib/images.ts';
+import Button from '../ui/Button.astro';
+import SectionTitle from '../ui/SectionTitle.astro';
+
+const photos = await Promise.all(
+  (site.gallery ?? []).map(async (photo) => {
+    const src = await clientImage(photo.image);
+    const width = Math.min(src.width, 1600);
+    const full = await getImage({ src, width, format: 'webp', quality: 75 });
+    return { ...photo, src, full, width, height: Math.round((width * src.height) / src.width) };
+  }),
+);
+---
+
+<section id="galeria" class="section" aria-labelledby="titulo-galeria">
+  <div class="container">
+    <SectionTitle id="titulo-galeria">Galería</SectionTitle>
+    <ul class:list={{ mosaic: photos.length % 3 === 0 }}>
+      {photos.map(({ src, alt, caption, full, width, height }) => (
+        <li class="reveal-tilt">
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            data-photo={full.src}
+            data-width={width}
+            data-height={height}
+            data-caption={caption}
+          >
+            <span class="sr-only">Ampliar: </span>
+            <Image
+              src={src}
+              alt={alt}
+              width={1200}
+              height={900}
+              fit="cover"
+              widths={[400, 600, 800, 1200]}
+              sizes="(min-width: 64em) 46rem, (min-width: 48em) 45vw, 92vw"
+              quality={60}
+            />
+          </button>
+          {caption && <p>{caption}</p>}
+        </li>
+      ))}
+    </ul>
+  </div>
+  <dialog id="visor" aria-label="Foto ampliada">
+    <form method="dialog">
+      <Button type="submit" variant="outline" icon="close">
+        Cerrar
+      </Button>
+    </form>
+    <img alt="" />
+    <p></p>
+  </dialog>
+</section>
+
+<style>
+  ul {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  li button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+    overflow: clip;
+  }
+
+  li img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+
+  li {
+    position: relative;
+  }
+
+  li p {
+    position: absolute;
+    left: var(--space-3);
+    bottom: var(--space-3);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius);
+    background: #1a1a1a;
+    color: #fff;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  @keyframes photo-zoom {
+    from {
+      scale: 1.35;
+    }
+  }
+
+  dialog {
+    max-width: min(96vw, 75rem);
+    max-height: 96dvh;
+    padding: var(--space-3);
+  }
+
+  dialog form {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: var(--space-3);
+  }
+
+  dialog img {
+    max-height: calc(96dvh - 9rem);
+    margin-inline: auto;
+    object-fit: contain;
+  }
+
+  dialog p:not(:empty) {
+    margin-top: var(--space-2);
+  }
+
+  @media (min-width: 48em) {
+    ul {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 64em) {
+    ul {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    /* Con 3, 6, 9 o 12 fotos, la primera grande completa la cuadrícula. */
+    .mosaic li:first-child {
+      grid-area: span 2 / span 2;
+    }
+
+    .mosaic button,
+    .mosaic li img {
+      height: 100%;
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      li img {
+        animation: photo-zoom linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 70%;
+      }
+    }
+  }
+</style>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('#visor')!;
+  const image = viewer.querySelector('img')!;
+  document.querySelectorAll<HTMLButtonElement>('[data-photo]').forEach((button) =>
+    button.addEventListener('click', () => {
+      const { photo, width, height, caption = '' } = button.dataset;
+      image.width = Number(width);
+      image.height = Number(height);
+      image.alt = button.querySelector('img')!.alt;
+      image.src = photo!;
+      viewer.querySelector('p')!.textContent = caption;
+      viewer.showModal();
+    }),
+  );
+  viewer.addEventListener('click', (e) => e.target === viewer && viewer.close());
+</script>

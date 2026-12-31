@@ -1,0 +1,72 @@
+---
+import { site } from '../../config/index.ts';
+import Button from '../ui/Button.astro';
+import SectionTitle from '../ui/SectionTitle.astro';
+import SocialLinks from '../ui/SocialLinks.astro';
+import WhatsAppButton from '../ui/WhatsAppButton.astro';
+
+const { person, phone, email } = site.contact;
+---
+
+<section id="contacto" class="section closing" aria-labelledby="titulo-contacto">
+  <div class="container stack">
+    <SectionTitle id="titulo-contacto">Contacto</SectionTitle>
+    {person && <p class="person reveal">Te atiende {person}.</p>}
+    <div class="actions main reveal">
+      <WhatsAppButton variant="accent" />
+      <Button href={`tel:${phone.replace(/[^\d+]/g, '')}`} icon="phone" variant="outline">
+        Llamar al {phone}
+      </Button>
+      {email && (
+        <Button href={`mailto:${email}`} icon="mail" variant="outline">
+          {email}
+        </Button>
+      )}
+    </div>
+    <SocialLinks />
+  </div>
+</section>
+
+<style>
+  /* Con .section gana al fondo alterno de las secciones pares. */
+  .section.closing:nth-of-type(n) {
+    background: var(--color-primary);
+    color: #fff;
+  }
+
+  .person {
+    font-size: var(--text-lg);
+  }
+
+  .main :global(.button) {
+    min-height: 3.75rem;
+    padding-inline: var(--space-6);
+    font-size: var(--text-lg);
+  }
+
+  /* El bloque de color se abre hasta ocupar todo el ancho. */
+  @keyframes unfold {
+    from {
+      clip-path: inset(4rem 12% 0 round 3rem);
+    }
+    to {
+      clip-path: inset(0 0 0 round 0);
+    }
+  }
+
+  @media (max-width: 29.99em) {
+    .main {
+      flex-direction: column;
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .closing {
+        animation: unfold linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 40%;
+      }
+    }
+  }
+</style>

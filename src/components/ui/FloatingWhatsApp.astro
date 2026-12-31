@@ -1,0 +1,38 @@
+---
+import { site } from '../../config/index.ts';
+import { whatsappUrl } from '../../lib/whatsapp.ts';
+import Icon from './Icon.astro';
+---
+
+<a
+  class="floating"
+  href={whatsappUrl(site.contact.whatsapp, site.contact.whatsappDefaultMessage)}
+  target="_blank"
+  rel="noopener"
+  aria-label="Escribir por WhatsApp (abre WhatsApp en una pestaña nueva)"
+>
+  <Icon name="whatsapp" />
+</a>
+
+<style>
+  .floating {
+    position: fixed;
+    right: calc(var(--space-4) + env(safe-area-inset-right));
+    bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: #fff;
+    box-shadow: var(--shadow);
+  }
+
+  /* La barra de pedido ocupa el mismo lugar. */
+  :global(html[data-has-order]) .floating {
+    display: none;
+  }
+</style>

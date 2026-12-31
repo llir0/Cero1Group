@@ -1,0 +1,1 @@
+Fuentes autoalojadas (.woff2). Ver brand.fontFamily en docs/configuracion.md.
