@@ -324,4 +324,5 @@ export const cero1group: SiteConfigInput = {
       note: 'Todos nuestros productos y precios están abiertos a negociación.',
     },
   },
+  creditUrl: 'https://centrix.best/',
 };
